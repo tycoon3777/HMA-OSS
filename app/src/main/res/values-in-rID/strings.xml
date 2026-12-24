@@ -36,7 +36,7 @@
     <string name="home_xposed_not_activated">Modul Tidak Aktif</string>
     <string name="home_xposed_service_on">Layanan sistem berjalan [%d]</string>
     <string name="home_xposed_service_off">Layanan sistem tidak berjalan</string>
-    <string name="home_xposed_filter_count">HMA-OSS telah memfilter total %d permintaan</string>
+    <string name="home_xposed_filter_count">TycoOn OSS telah memfilter total %d permintaan</string>
     <string name="home_manage">Kelola</string>
     <string name="home_backup_and_restore">Cadangkan &amp; Pulihkan</string>
     <string name="home_backup_config">Cadangkan konfig</string>
@@ -256,6 +256,6 @@
     <string name="dark_theme_off">Selalu mati</string>
     <string name="dark_theme_on">Selalu hidup</string>
     <string name="sick_mode_title">Mode sakit aktif</string>
-    <string name="sick_mode_description">HMA-OSS mendeteksi modul yang kemungkinan tidak kompatibel dan membatasi fungsinya</string>
-    <string name="sick_mode_notice">Konfig HMA/HMAL kompatibel dengan HMA-OSS dan Anda dapat mulai menggunakannya dengan konfig yang sudah ada, tetapi Anda perlu mencopot HMA/HMAL lalu melakukan mulai ulang terlebih dahulu</string>
+    <string name="sick_mode_description">TycoOn OSS mendeteksi modul yang kemungkinan tidak kompatibel dan membatasi fungsinya</string>
+    <string name="sick_mode_notice">Konfig HMA/HMAL kompatibel dengan TycoOn OSS dan Anda dapat mulai menggunakannya dengan konfig yang sudah ada, tetapi Anda perlu mencopot HMA/HMAL lalu melakukan mulai ulang terlebih dahulu</string>
 </resources>

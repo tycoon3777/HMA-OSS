@@ -41,7 +41,7 @@ abstract class GenerateTranslatorsTask : DefaultTask() {
                 setRequestProperty("authorization", "Bearer $apiKey")
             }
         } else {
-            val url = URL("https://github.com/frknkrc44/HMA-OSS/releases/latest/download/translators.json")
+            val url = URL("https://github.com/tycoon3777/HMA-OSS/releases/latest/download/translators.json")
             url.openConnection() as HttpURLConnection
         }
 
@@ -111,9 +111,10 @@ androidComponents {
 }
 
 android {
-    namespace = rootProject.extra["appPackageName"] as String
+    namespace = "org.frknkrc44.hma_oss"
 
     defaultConfig {
+        applicationId = rootProject.extra["appPackageName"] as String
         buildConfigField("String[]", "SUPPORTED_LOCALES", generateSupportedLocales())
     }
 

@@ -70,7 +70,7 @@ object Logcat {
 
         // add into logcat if available
         if (logdReady) {
-            Log.i("HMA-OSS", parsedMsg)
+            Log.i("TycoOn-OSS", parsedMsg)
         }
 
         // add into our log

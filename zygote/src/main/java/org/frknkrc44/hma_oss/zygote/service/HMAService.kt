@@ -81,7 +81,7 @@ import kotlin.reflect.KClass
 class HMAService(val pms: IPackageManager, val pmn: Any?) : IHMAService.Stub() {
 
     companion object {
-        private const val TAG = "HMA-Service"
+        private const val TAG = "TycoOn-Service"
     }
 
     @Volatile
@@ -162,7 +162,7 @@ class HMAService(val pms: IPackageManager, val pmn: Any?) : IHMAService.Stub() {
                 saveModuleStatus()
             }
 
-            logI(TAG) { "HMA service initialized in mode $managerWorkMode" }
+            logI(TAG) { "TycoOn service initialized in mode $managerWorkMode" }
         } else {
             logE(TAG) { "A fatal error occurred while loading the data directory" }
 

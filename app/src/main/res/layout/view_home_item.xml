@@ -5,25 +5,44 @@
     android:background="?selectableItemBackground"
     android:orientation="horizontal"
     android:gravity="center_vertical"
-    android:paddingHorizontal="24dp"
+    android:paddingHorizontal="18dp"
+    android:paddingVertical="12dp"
     android:layout_width="match_parent"
-    android:layout_height="?listPreferredItemHeight"
+    android:layout_height="wrap_content"
+    android:minHeight="64dp"
     tools:ignore="ContentDescription,RtlHardcoded">
 
-    <ImageView
-        android:id="@android:id/icon"
-        android:layout_weight="0"
-        android:layout_marginRight="24dp"
-        android:padding="8dp"
-        android:layout_width="@dimen/app_icon_size"
-        android:layout_height="@dimen/app_icon_size"
-        app:tint="@android:color/background_light" />
+    <FrameLayout
+        android:id="@+id/icon_container"
+        android:layout_width="40dp"
+        android:layout_height="40dp"
+        android:layout_marginEnd="16dp"
+        android:background="@drawable/bg_home_icon_pill">
+
+        <ImageView
+            android:id="@android:id/icon"
+            android:layout_width="22dp"
+            android:layout_height="22dp"
+            android:layout_gravity="center"
+            app:tint="?colorOnPrimaryContainer" />
+
+    </FrameLayout>
 
     <TextView
         android:id="@android:id/text1"
         android:layout_weight="1"
         android:textAppearance="@style/TextAppearance.Material3.BodyLarge"
-        android:layout_width="match_parent"
+        android:textStyle="bold"
+        android:layout_width="0dp"
         android:layout_height="wrap_content" />
+
+    <ImageView
+        android:id="@+id/chevron_icon"
+        android:layout_width="16dp"
+        android:layout_height="16dp"
+        android:layout_marginStart="8dp"
+        android:alpha="0.55"
+        android:src="@drawable/arrow_forward_ios_24px"
+        app:tint="?colorOnSurfaceVariant" />
 
 </LinearLayout>

@@ -69,6 +69,7 @@ class HomeFragment : Fragment(R.layout.fragment_home) {
                 menuRes = R.menu.menu_home,
                 onMenuOptionSelected = ::onMenuOptionSelected,
             )
+            subtitle = "Another Fix By TycoOn"
             // isTitleCentered = true
 
             setOnLongClickListener {
@@ -112,7 +113,7 @@ class HomeFragment : Fragment(R.layout.fragment_home) {
         with(binding.howToUse.root.parent as ViewGroup) {
             val childCount = childCount
 
-            val softCorner = 24.dpToPx
+            val softCorner = 22.dpToPx
             val squareCorner = 8.dpToPx
             val pad = 16.dpToPx.toInt()
 
@@ -122,9 +123,12 @@ class HomeFragment : Fragment(R.layout.fragment_home) {
                         val textColor = themeColor(
                             com.google.android.material.R.attr.colorOnSurface,
                         )
+                        val iconTint = themeColor(
+                            com.google.android.material.R.attr.colorOnPrimaryContainer,
+                        )
 
                         findViewById<TextView>(android.R.id.text1).setTextColor(textColor)
-                        findViewById<ImageView>(android.R.id.icon).setColorFilter(textColor)
+                        findViewById<ImageView>(android.R.id.icon).setColorFilter(iconTint)
                     }
 
                     (layoutParams as LinearLayout.LayoutParams).apply {
@@ -332,6 +336,15 @@ class HomeFragment : Fragment(R.layout.fragment_home) {
 
         with(binding.statusCard) {
             root.setCardBackgroundColor(color)
+            val contentColor = when {
+                !isWorking -> 0xFFFFFFFF.toInt()
+                isNoHooks -> getColor(R.color.md_theme_material_amber_dark_error)
+                isVersionMismatch -> themeColor(com.google.android.material.R.attr.colorOnError)
+                else -> themeColor(com.google.android.material.R.attr.colorOnPrimary)
+            }
+            brandBadgeText.setTextColor(contentColor)
+            brandBadgeIcon.setColorFilter(contentColor)
+            brandSignature.setTextColor(contentColor)
 
             if (isWorking) {
                 if (isNoHooks) {
@@ -351,6 +364,10 @@ class HomeFragment : Fragment(R.layout.fragment_home) {
                         navigate(R.id.nav_fix_issue)
                     }
                 } else {
+                    moduleStatus.setTextColor(contentColor)
+                    serviceStatus.setTextColor(contentColor)
+                    filterCount.setTextColor(contentColor)
+
                     val image = when {
                         isVersionMismatch -> R.drawable.sentiment_worried_24px
                         workMode == MANAGER_WORK_MODE_LOADING -> R.drawable.sentiment_stressed_24px
@@ -379,6 +396,8 @@ class HomeFragment : Fragment(R.layout.fragment_home) {
                         getString(R.string.home_xposed_filter_count, ServiceClient.filterCount)
                 }
             } else {
+                moduleStatus.setTextColor(contentColor)
+                serviceStatus.setTextColor(contentColor)
                 setStatusIcon(R.drawable.sentiment_very_dissatisfied_24px)
                 moduleStatus.setText(R.string.home_xposed_not_activated)
                 serviceStatus.setText(R.string.home_xposed_service_off)

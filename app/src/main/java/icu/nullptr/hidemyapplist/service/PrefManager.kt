@@ -67,7 +67,7 @@ object PrefManager {
         set(value) = pref.edit { putBoolean(PREF_FOLLOW_SYSTEM_ACCENT, value) }
 
     var themeColor: String
-        get() = pref.getString(PREF_THEME_COLOR, "MATERIAL_BLUE")!!
+        get() = pref.getString(PREF_THEME_COLOR, "MATERIAL_CYAN")!!
         set(value) = pref.edit { putString(PREF_THEME_COLOR, value) }
 
     var hideIcon: Boolean

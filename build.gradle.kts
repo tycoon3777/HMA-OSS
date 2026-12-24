@@ -65,7 +65,7 @@ val gitVersionName: String get() {
     val suffix = getUncommittedSuffix()
 
     return suffix.ifEmpty {
-        "oss-$gitCommitCountAfterOss"
+        "tycoon-$gitCommitCountAfterOss"
     }
 }
 
@@ -99,7 +99,7 @@ extra["configVerCode"] = configVerCode
 val minBackupVerCode = 65
 extra["minBackupVerCode"] = minBackupVerCode
 
-val appPackageName = "org.frknkrc44.hma_oss"
+val appPackageName = "com.tycoon.oss"
 extra["appPackageName"] = appPackageName
 
 val localBuild = localProperties.getProperty("localBuild", "false") == "true"

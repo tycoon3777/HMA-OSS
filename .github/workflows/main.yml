@@ -42,16 +42,28 @@ jobs:
           java-version: '21'
 
       - name: Write key
-        if: github.event_name != 'pull_request' && github.ref == 'refs/heads/master'
+        env:
+          KEY_STORE_B64: ${{ secrets.KEY_STORE }}
+          CROWDIN_PID: ${{ secrets.CROWDIN_PROJECT_ID }}
+          CROWDIN_TOKEN: ${{ secrets.CROWDIN_LIST_MEMBERS_API_TOKEN }}
         run: |
-          echo officialBuild=true >> local.properties
-          echo storePassword='${{ secrets.KEY_STORE_PASSWORD }}' >> local.properties
-          echo keyAlias='${{ secrets.ALIAS }}' >> local.properties
-          echo keyPassword='${{ secrets.ALIAS_KEY_PASSWORD }}' >> local.properties
-          echo fileDir=`pwd`/key.jks >> local.properties
-          echo crowdinProjectId='${{ secrets.CROWDIN_PROJECT_ID }}' >> local.properties
-          echo crowdinApiKey='${{ secrets.CROWDIN_LIST_MEMBERS_API_TOKEN }}' >> local.properties
-          echo "${{ secrets.KEY_STORE }}" | base64 --decode > key.jks
+          touch local.properties
+          if [ "${{ github.event_name }}" != "pull_request" ] && [ "${{ github.ref }}" = "refs/heads/master" ]; then
+            echo "officialBuild=true" >> local.properties
+          fi
+          if [ -n "$CROWDIN_PID" ]; then
+            echo "crowdinProjectId=$CROWDIN_PID" >> local.properties
+          fi
+          if [ -n "$CROWDIN_TOKEN" ]; then
+            echo "crowdinApiKey=$CROWDIN_TOKEN" >> local.properties
+          fi
+          if [ -n "$KEY_STORE_B64" ]; then
+            echo "storePassword=${{ secrets.KEY_STORE_PASSWORD }}" >> local.properties
+            echo "keyAlias=${{ secrets.ALIAS }}" >> local.properties
+            echo "keyPassword=${{ secrets.ALIAS_KEY_PASSWORD }}" >> local.properties
+            echo "fileDir=$(pwd)/key.jks" >> local.properties
+            echo "$KEY_STORE_B64" | base64 --decode > key.jks
+          fi
 
       - name: Cache gradle
         uses: actions/cache@v6
@@ -59,7 +71,7 @@ jobs:
           path: |
             ~/.gradle/caches
             ~/.gradle/wrapper
-          key: ${{ runner.os }}-gradle-${{ hashFiles('**/*.gradle') }}
+          key: ${{ runner.os }}-gradle-${{ hashFiles('**/*.gradle*') }}
           restore-keys: ${{ runner.os }}-gradle-
 
       - name: Gradle prebuild
@@ -70,6 +82,12 @@ jobs:
         id: buildAPK
         run: |
           ./gradlew :app:assemble
+          apkReleaseFile=$(ls app/build/outputs/apk/release/*.apk | head -n1)
+          apkDebugFile=$(ls app/build/outputs/apk/debug/*.apk | head -n1)
+          echo "apkReleaseFile=$apkReleaseFile" >> $GITHUB_OUTPUT
+          echo "apkDebugFile=$apkDebugFile" >> $GITHUB_OUTPUT
+          echo "apkReleaseName=$(basename "$apkReleaseFile" .apk)" >> $GITHUB_OUTPUT
+          echo "apkDebugName=$(basename "$apkDebugFile" .apk)" >> $GITHUB_OUTPUT
           echo "translatorsJson=$(find app/build/generated -name translators.json -print -quit)" >> $GITHUB_OUTPUT
 
       - name: Upload APK mappings
@@ -78,17 +96,34 @@ jobs:
           name: app-mappings
           path: "app/build/outputs/mapping/release"
 
+      - name: Upload release APK
+        uses: actions/upload-artifact@v7
+        with:
+          archive: false
+          name: ${{ steps.buildAPK.outputs.apkReleaseName }}
+          path: ${{ steps.buildAPK.outputs.apkReleaseFile }}
+
+      - name: Upload debug APK
+        uses: actions/upload-artifact@v7
+        with:
+          archive: false
+          name: ${{ steps.buildAPK.outputs.apkDebugName }}
+          path: ${{ steps.buildAPK.outputs.apkDebugFile }}
+
       - name: Build module
         id: buildModule
         run: |
           ./gradlew :zygote:assemble
-          echo "releaseName=$(ls zygote/build/outputs/magisk/release/*.zip | awk -F '(/|.zip)' '{print $6}')" >> $GITHUB_OUTPUT
-          echo "debugName=$(ls zygote/build/outputs/magisk/debug/*.zip | awk -F '(/|.zip)' '{print $6}')" >> $GITHUB_OUTPUT
-          echo "releaseFile=$(ls zygote/build/outputs/magisk/release/*.zip)" >> $GITHUB_OUTPUT
-          echo "debugFile=$(ls zygote/build/outputs/magisk/debug/*.zip)" >> $GITHUB_OUTPUT
-          echo "ossNum=$(ls app/build/outputs/apk/debug/*.apk | awk -F '(/|.apk)' '{print $6}' | cut -f4 -d'-')" >> $GITHUB_OUTPUT
+          releaseFile=$(ls zygote/build/outputs/magisk/release/*.zip | head -n1)
+          debugFile=$(ls zygote/build/outputs/magisk/debug/*.zip | head -n1)
+          echo "releaseFile=$releaseFile" >> $GITHUB_OUTPUT
+          echo "debugFile=$debugFile" >> $GITHUB_OUTPUT
+          echo "releaseName=$(basename "$releaseFile" .zip)" >> $GITHUB_OUTPUT
+          echo "debugName=$(basename "$debugFile" .zip)" >> $GITHUB_OUTPUT
+          verTag=$(basename "${{ steps.buildAPK.outputs.apkDebugFile }}" .apk | sed -E 's/^TycoOn-OSS-(.+)-debug$/\1/')
+          echo "verTag=$verTag" >> $GITHUB_OUTPUT
 
-      - name: Upload release
+      - name: Upload release module
         uses: actions/upload-artifact@v7
         with:
           archive: false
@@ -101,7 +136,7 @@ jobs:
           name: zygote-mappings
           path: "zygote/build/outputs/mapping/release"
 
-      - name: Upload debug
+      - name: Upload debug module
         uses: actions/upload-artifact@v7
         with:
           archive: false
@@ -109,20 +144,23 @@ jobs:
           path: ${{ steps.buildModule.outputs.debugFile }}
 
       - name: Upload to GitHub release
+        if: ${{ github.event_name != 'pull_request' && github.ref == 'refs/heads/master' }}
         uses: softprops/action-gh-release@v3
         with:
           fail_on_unmatched_files: true
           token: ${{ secrets.GITHUB_TOKEN }}
-          name: oss-${{ steps.buildModule.outputs.ossNum }}
+          name: ${{ steps.buildModule.outputs.verTag }}
           body: ${{ github.event.head_commit.message }}
           files: |
             ${{ steps.buildModule.outputs.releaseFile }}
             ${{ steps.buildModule.outputs.debugFile }}
+            ${{ steps.buildAPK.outputs.apkReleaseFile }}
+            ${{ steps.buildAPK.outputs.apkDebugFile }}
             ${{ steps.buildAPK.outputs.translatorsJson }}
-          tag_name: oss-${{ steps.buildModule.outputs.ossNum }}
+          tag_name: ${{ steps.buildModule.outputs.verTag }}
 
       - name: Post to channel
-        if: ${{ github.event_name != 'pull_request' && success() && github.ref == 'refs/heads/master' }}
+        if: ${{ github.event_name != 'pull_request' && success() && github.ref == 'refs/heads/master' && secrets.TELEGRAM_TOKEN != '' && secrets.TELEGRAM_CHANNEL != '' }}
         env:
           CHANNEL_ID: ${{ secrets.TELEGRAM_CHANNEL }}
           BOT_TOKEN: ${{ secrets.TELEGRAM_TOKEN }}
@@ -132,4 +170,4 @@ jobs:
           export release=${{ steps.buildModule.outputs.releaseFile }}
           export debug=${{ steps.buildModule.outputs.debugFile }}
           ESCAPED=`python3 -c 'import json,os,urllib.parse; msg = json.dumps(os.environ["COMMIT_MESSAGE"]); print(urllib.parse.quote(msg if len(msg) <= 1024 else json.dumps(os.environ["COMMIT_URL"])))'`
-          curl -v "https://api.telegram.org/bot${BOT_TOKEN}/sendMediaGroup?chat_id=${CHANNEL_ID}&media=%5B%7B%22type%22:%22document%22,%20%22media%22:%22attach://release%22%7D,%7B%22type%22:%22document%22,%20%22media%22:%22attach://debug%22,%22caption%22:${ESCAPED}%7D%5D"  -F release="@$release" -F debug="@$debug"
+          curl -v "https://api.telegram.org/bot${BOT_TOKEN}/sendMediaGroup?chat_id=${CHANNEL_ID}&media=%5B%7B%22type%22:%22document%22,%20%22media%22:%22attach://release%22%7D,%7B%22type%22:%22document%22,%20%22media%22:%22attach://debug%22,%22caption%22:${ESCAPED}%7D%5D" -F release="@$release" -F debug="@$debug"

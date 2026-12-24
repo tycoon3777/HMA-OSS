@@ -75,8 +75,8 @@ class AboutFragment : Fragment(R.layout.fragment_about) {
                 linkTelegram.background.alpha = 0xAA
             }
 
-            setOnClickUrl(linkGithub, "https://github.com/frknkrc44/HMA-OSS")
-            setOnClickUrl(linkTelegram, "https://t.me/aerathfuns")
+            setOnClickUrl(linkGithub, "https://github.com/tycoon3777/HMA-OSS")
+            setOnClickUrl(linkTelegram, "https://github.com/tycoon3777/HMA-OSS/releases")
 
             appInfoTop.backgroundTintList = tint
             (appName.parent as View).backgroundTintList = tint
@@ -121,9 +121,10 @@ class AboutFragment : Fragment(R.layout.fragment_about) {
             }
         }
 
-        // HMA-OSS devs
+        // TycoOn OSS & upstream HMA-OSS devs
         with(binding.listHmaOss) {
-            addDevItem(this, R.drawable.cont_fk, "frknkrc44", "HMA-OSS Developer", "https://github.com/frknkrc44", "https://github.com/sponsors/frknkrc44")
+            addDevItem(this, R.drawable.ic_tycoon_avatar, "TycoOn", "TycoOn OSS Author • Another Fix By TycoOn", "https://github.com/tycoon3777")
+            addDevItem(this, R.drawable.cont_fk, "frknkrc44", "HMA-OSS Upstream Developer", "https://github.com/frknkrc44", "https://github.com/sponsors/frknkrc44")
             addDevItem(this, R.drawable.cont_oukaromf, "OukaroMF", "HMA-OSS Alt Icon Designer", "https://github.com/OukaroMF")
             addDevItem(this, R.drawable.cont_chunqiu, "longze", "HMA-OSS Contributor")
             addDevItem(this, R.drawable.cont_zaptyp, "Silvarkyy", "HMA-OSS Contributor", "https://github.com/Zaptyp")
@@ -164,12 +165,16 @@ class AboutFragment : Fragment(R.layout.fragment_about) {
     fun addDevItem(layout: LinearLayout, @DrawableRes avatarResId: Int, name: String, desc: String, url: String? = null, donateUrl: String? = null) {
         val newLayout = FragmentAboutListItemBinding.inflate(layoutInflater)
 
-        newLayout.aboutPersonIcon.setImageDrawable(RoundedBitmapDrawableFactory.create(
-            resources,
-            BitmapFactory.decodeResource(resources, avatarResId)
-        ).apply {
-            isCircular = true
-        })
+        val bitmap = BitmapFactory.decodeResource(resources, avatarResId)
+        if (bitmap != null) {
+            newLayout.aboutPersonIcon.setImageDrawable(
+                RoundedBitmapDrawableFactory.create(resources, bitmap).apply {
+                    isCircular = true
+                }
+            )
+        } else {
+            newLayout.aboutPersonIcon.setImageResource(avatarResId)
+        }
 
         url?.let {
             with(newLayout.aboutInfo) {

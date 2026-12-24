@@ -19,7 +19,7 @@ object OSUtils {
         val isHOS = SystemProperties.get("ro.mi.os.version.incremental").isNotBlank()
         val isMIUI = pkgMgr.isPackageAvailable("com.miui.system")
 
-        append("HMA-OSS Log")
+        append("TycoOn OSS Log")
         append("\nApp version: ")
         append("${BuildConfig.APP_VERSION_NAME} (${BuildConfig.APP_VERSION_CODE})")
         append("\nService version: ")

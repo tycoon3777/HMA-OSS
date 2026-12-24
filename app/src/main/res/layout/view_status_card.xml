@@ -2,42 +2,103 @@
 <com.google.android.material.card.MaterialCardView xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
     xmlns:tools="http://schemas.android.com/tools"
-    app:cardCornerRadius="@dimen/vector_icon_size"
-    android:layout_margin="16dp"
-    app:strokeColor="@null"
-    app:strokeWidth="0dp"
+    app:cardCornerRadius="24dp"
+    app:cardElevation="2dp"
+    android:layout_marginHorizontal="16dp"
+    android:layout_marginTop="12dp"
+    android:layout_marginBottom="16dp"
+    app:strokeColor="#28FFFFFF"
+    app:strokeWidth="1dp"
     android:layout_width="match_parent"
     android:layout_height="wrap_content">
 
     <LinearLayout
-        android:padding="@dimen/vector_icon_size"
+        android:padding="20dp"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:orientation="vertical">
 
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginBottom="14dp"
+            android:gravity="center_vertical"
+            android:orientation="horizontal">
+
+            <LinearLayout
+                android:background="@drawable/bg_tycoon_badge"
+                android:gravity="center_vertical"
+                android:orientation="horizontal"
+                android:paddingHorizontal="10dp"
+                android:paddingVertical="4dp"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content">
+
+                <ImageView
+                    android:id="@+id/brand_badge_icon"
+                    android:layout_width="14dp"
+                    android:layout_height="14dp"
+                    android:layout_marginEnd="6dp"
+                    android:importantForAccessibility="no"
+                    android:src="@drawable/ic_tycoon_shield" />
+
+                <TextView
+                    android:id="@+id/brand_badge_text"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:letterSpacing="0.04"
+                    android:text="TycoOn -00 • ZYGISK"
+                    android:textAppearance="@style/TextAppearance.Material3.LabelSmall"
+                    android:textColor="@android:color/white"
+                    android:textStyle="bold" />
+
+            </LinearLayout>
+
+            <Space
+                android:layout_width="0dp"
+                android:layout_height="0dp"
+                android:layout_weight="1" />
+
+            <TextView
+                android:id="@+id/brand_signature"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:alpha="0.88"
+                android:text="Another Fix By TycoOn"
+                android:textAppearance="@style/TextAppearance.Material3.LabelSmall"
+                android:textColor="?colorOnPrimary" />
+
+        </LinearLayout>
+
         <TextView
             android:id="@+id/module_status"
-            android:textAppearance="@style/TextAppearance.Material3.BodyLarge"
-            android:textColor="?android:colorBackground"
+            android:textAppearance="@style/TextAppearance.Material3.TitleMedium"
+            android:textColor="?colorOnPrimary"
             android:textStyle="bold"
-            android:drawablePadding="@dimen/item_padding_mini2x"
+            android:gravity="center_vertical"
+            android:drawablePadding="10dp"
             android:layout_width="match_parent"
             android:layout_height="wrap_content" />
 
         <TextView
             android:id="@+id/service_status"
-            android:layout_marginTop="4dp"
+            android:layout_marginTop="6dp"
+            android:alpha="0.9"
             android:textAppearance="@style/TextAppearance.Material3.BodyMedium"
-            android:textColor="?android:colorBackground"
+            android:textColor="?colorOnPrimary"
             android:layout_width="match_parent"
             android:layout_height="wrap_content" />
 
         <TextView
             android:id="@+id/filter_count"
-            android:layout_marginTop="4dp"
-            android:textAppearance="@style/TextAppearance.Material3.BodyMedium"
-            android:textColor="?android:colorBackground"
-            android:layout_width="match_parent"
+            android:layout_marginTop="10dp"
+            android:background="@drawable/bg_tycoon_badge"
+            android:paddingHorizontal="12dp"
+            android:paddingVertical="6dp"
+            android:textAppearance="@style/TextAppearance.Material3.LabelLarge"
+            android:textColor="?colorOnPrimary"
+            android:textStyle="bold"
+            android:layout_width="wrap_content"
             android:layout_height="wrap_content" />
 
         <com.google.android.material.button.MaterialButton

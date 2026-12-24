@@ -137,6 +137,7 @@ object ServiceUtils {
                     "com.v7878",
                     "MethodHandle",
                     BuildConfig.APP_PACKAGE_NAME,
+                    "org.frknkrc44.hma_oss",
                 ) && !item.fileName.containsMultiple(
                     "r8-map-id-",
                     "dex-id-",

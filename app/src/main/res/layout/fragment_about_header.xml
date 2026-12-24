@@ -75,14 +75,27 @@
         <androidx.appcompat.widget.AppCompatTextView
             android:id="@+id/app_name"
             android:gravity="center"
-            android:textAppearance="@style/TextAppearance.Material3.BodyLarge"
+            android:textStyle="bold"
+            android:textAppearance="@style/TextAppearance.Material3.TitleLarge"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content" />
 
         <androidx.appcompat.widget.AppCompatTextView
             android:id="@+id/app_version"
+            android:layout_marginTop="2dp"
             android:gravity="center"
             android:textAppearance="@style/TextAppearance.Material3.BodyMedium"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content" />
+
+        <androidx.appcompat.widget.AppCompatTextView
+            android:id="@+id/tycoon_tagline"
+            android:layout_marginTop="6dp"
+            android:gravity="center"
+            android:text="Another Fix By TycoOn"
+            android:textStyle="bold"
+            android:textColor="?colorPrimary"
+            android:textAppearance="@style/TextAppearance.Material3.LabelLarge"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content" />
 
@@ -111,7 +124,7 @@
 
             <com.google.android.material.button.MaterialButton
                 android:id="@+id/link_telegram"
-                android:text="Telegram"
+                android:text="Releases"
                 android:layout_weight="1"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content" />

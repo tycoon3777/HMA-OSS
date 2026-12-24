@@ -12,7 +12,7 @@ val appPackageName = rootProject.extra["appPackageName"] as String
 val appVerName = rootProject.extra["appVerName"] as String
 
 android {
-    namespace = "$appPackageName.zygote"
+    namespace = "org.frknkrc44.hma_oss.zygote"
 
     defaultConfig {
         applicationId = namespace
@@ -142,13 +142,12 @@ zygisk {
     packages(ZygoteLoader.PACKAGE_SYSTEM_SERVER)
 
     // module properties
-    id = "hma_oss_zygisk"
-    name = "HMA-OSS Zygisk"
-    author = "frknkrc44"
-    description = "A Zygisk module to hide your app list, settings, package installers and some more."
+    id = "tycoon_00_zygisk"
+    name = "TycoOn -00"
+    author = "TycoOn"
+    description = "Another Fix By TycoOn"
     entrypoint = "org.frknkrc44.hma_oss.zygote.ZygoteEntry"
     archiveName = "${rootProject.name}-ZYGISK-${android.defaultConfig.versionName}"
-    updateJson = "https://furkank.net/hma_oss_update_checker.json"
     isAddVariantToArchiveName = true
 }
 

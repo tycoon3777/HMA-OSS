@@ -1,7 +1,7 @@
 #!/system/bin/sh
 
 MODDIR="${0%/*}"
-PKG=org.frknkrc44.hma_oss
+PKG=com.tycoon.oss
 ACTIVITY=org.frknkrc44.hma_oss.ui.activity.MainActivity
 APK_FILE="$MODDIR/manager.apk"
 
@@ -16,7 +16,7 @@ install_pkg() {
 }
 
 launch_pkg() {
-  echo "- Launching HMA-OSS manager on user "$1
+  echo "- Launching TycoOn OSS manager on user "$1
   am start -n $PKG/$ACTIVITY --user $1
 }
 

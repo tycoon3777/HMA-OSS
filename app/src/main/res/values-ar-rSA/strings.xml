@@ -36,7 +36,7 @@
     <string name="home_xposed_not_activated">الإضافة غير مفعلة</string>
     <string name="home_xposed_service_on">خدمة النظام تعمل [%d]</string>
     <string name="home_xposed_service_off">خدمة النظام متوقفة</string>
-    <string name="home_xposed_filter_count">HMA-OSS قام بتصفية إجمالي %d من الطلبات</string>
+    <string name="home_xposed_filter_count">TycoOn OSS قام بتصفية إجمالي %d من الطلبات</string>
     <string name="home_manage">الإدارة</string>
     <string name="home_backup_and_restore">حفظ نسخة &amp; استعادة نسخة</string>
     <string name="home_backup_config">نسخ احتياطي للإعدادات</string>
@@ -247,6 +247,6 @@
     <string name="dark_theme_off">غلق دائما</string>
     <string name="dark_theme_on">تفعيل دائما</string>
     <string name="sick_mode_title">تم تفعيل وضع Sick mode</string>
-    <string name="sick_mode_description">اكتشف HMA-OSS إضافات يمكن أن تكون متعارضة وقللت من وظائفها</string>
-    <string name="sick_mode_notice">إعدادات HMA/HMAL متوافقة مع HMA-OSS ويمكنك البدء في الاستخدام مع التكوين الحالي الخاص بك ولكن تحتاج إلى إلغاء تثبيت HMA/HMAL ثم إعادة التشغيل في البداية</string>
+    <string name="sick_mode_description">اكتشف TycoOn OSS إضافات يمكن أن تكون متعارضة وقللت من وظائفها</string>
+    <string name="sick_mode_notice">إعدادات HMA/HMAL متوافقة مع TycoOn OSS ويمكنك البدء في الاستخدام مع التكوين الحالي الخاص بك ولكن تحتاج إلى إلغاء تثبيت HMA/HMAL ثم إعادة التشغيل في البداية</string>
 </resources>
