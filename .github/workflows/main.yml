@@ -160,13 +160,17 @@ jobs:
           tag_name: ${{ steps.buildModule.outputs.verTag }}
 
       - name: Post to channel
-        if: ${{ github.event_name != 'pull_request' && success() && github.ref == 'refs/heads/master' && secrets.TELEGRAM_TOKEN != '' && secrets.TELEGRAM_CHANNEL != '' }}
+        if: ${{ github.event_name != 'pull_request' && success() && github.ref == 'refs/heads/master' }}
         env:
           CHANNEL_ID: ${{ secrets.TELEGRAM_CHANNEL }}
           BOT_TOKEN: ${{ secrets.TELEGRAM_TOKEN }}
           COMMIT_URL: ${{ github.event.head_commit.url }}
           COMMIT_MESSAGE: ${{ github.event.head_commit.message }}
         run: |
+          if [ -z "$BOT_TOKEN" ] || [ -z "$CHANNEL_ID" ]; then
+            echo "Telegram secrets not configured, skipping notification."
+            exit 0
+          fi
           export release=${{ steps.buildModule.outputs.releaseFile }}
           export debug=${{ steps.buildModule.outputs.debugFile }}
           ESCAPED=`python3 -c 'import json,os,urllib.parse; msg = json.dumps(os.environ["COMMIT_MESSAGE"]); print(urllib.parse.quote(msg if len(msg) <= 1024 else json.dumps(os.environ["COMMIT_URL"])))'`
