@@ -128,6 +128,7 @@ object ThemeUtils {
         themeColor(com.google.android.material.R.attr.colorSurfaceContainer)
     }).let {
         if (!forceNoTrans && PrefManager.systemWallpaper) return@let it - 0x55000000
+        if (!forceNoTrans) return@let (it and 0x00FFFFFF) or 0xDC000000.toInt()
         return@let it
     }
 

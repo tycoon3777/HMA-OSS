@@ -20,6 +20,7 @@ import icu.nullptr.hidemyapplist.common.JsonConfig
 import icu.nullptr.hidemyapplist.common.PresetCache
 import icu.nullptr.hidemyapplist.common.RiskyPackageUtils
 import icu.nullptr.hidemyapplist.common.SettingsPresets
+import icu.nullptr.hidemyapplist.common.TycoOnLicense
 import icu.nullptr.hidemyapplist.common.Utils.cleanRemnantsFromConfig
 import icu.nullptr.hidemyapplist.common.Utils.conflictedModules
 import icu.nullptr.hidemyapplist.common.Utils.encoder
@@ -395,9 +396,15 @@ class HMAService(val pms: IPackageManager, val pmn: Any?) : IHMAService.Stub() {
 
     fun getConfig() = config.get()!!
 
+    fun isLicenseValid(): Boolean {
+        val cfg = getConfig()
+        return cfg.tycoonHwid.startsWith("TOSS-") &&
+            TycoOnLicense.verifyKey(cfg.tycoonHwid, cfg.tycoonKey)
+    }
+
     fun getScope(packageName: String?) = getConfig().scope[packageName]
 
-    fun isHookEnabled(packageName: String?) = getScope(packageName) != null
+    fun isHookEnabled(packageName: String?) = isLicenseValid() && getScope(packageName) != null
 
     fun isAnySettingsReplacementsEnabled(packageName: String?) = getScope(packageName)?.let {
         it.applySettingsPresets.isNotEmpty() ||
@@ -424,6 +431,7 @@ class HMAService(val pms: IPackageManager, val pmn: Any?) : IHMAService.Stub() {
     }
 
     fun getSpoofedSetting(caller: String?, name: String?, database: String): ReplacementItem? {
+        if (!isLicenseValid()) return null
         if (caller == null || name == null) return null
 
         val appConfig = getScope(caller) ?: return null
@@ -462,6 +470,7 @@ class HMAService(val pms: IPackageManager, val pmn: Any?) : IHMAService.Stub() {
         (caller in Constants.riskyPackages) && RiskyPackageUtils.instance.appHasGMSConnection(query)
 
     fun shouldHide(caller: String?, query: String?): Boolean {
+        if (!isLicenseValid()) return false
         if (caller == null || query == null) return false
         if (caller == BuildConfig.APP_PACKAGE_NAME) return false
         if (caller in Constants.packagesShouldNotHide || query in Constants.packagesShouldNotHide) return false
@@ -474,6 +483,7 @@ class HMAService(val pms: IPackageManager, val pmn: Any?) : IHMAService.Stub() {
     }
 
     fun shouldHideMultiple(caller: String?, vararg queries: String?): Boolean {
+        if (!isLicenseValid()) return false
         if (caller == null || queries.isEmpty()) return false
         if (caller in Constants.packagesShouldNotHide) return false
         if (caller == BuildConfig.APP_PACKAGE_NAME) return false
@@ -525,9 +535,10 @@ class HMAService(val pms: IPackageManager, val pmn: Any?) : IHMAService.Stub() {
     }
 
     fun getRestrictedZygotePermissions(caller: String?) =
-        getScope(caller)?.restrictedZygotePermissions
+        if (isLicenseValid()) getScope(caller)?.restrictedZygotePermissions else null
 
     fun shouldHideActivityLaunch(caller: String?, query: String?): Boolean {
+        if (!isLicenseValid()) return false
         if (caller == null || query == null) return false
         if (caller == BuildConfig.APP_PACKAGE_NAME) return false
         if (caller in Constants.packagesShouldNotHide || query in Constants.packagesShouldNotHide) return false
@@ -544,6 +555,7 @@ class HMAService(val pms: IPackageManager, val pmn: Any?) : IHMAService.Stub() {
     }
 
     fun shouldHideInstallationSource(caller: String?, query: String?, callingUser: Int): Int {
+        if (!isLicenseValid()) return Constants.FAKE_INSTALLATION_SOURCE_DISABLED
         if (caller == null || query == null) return Constants.FAKE_INSTALLATION_SOURCE_DISABLED
         if (caller == BuildConfig.APP_PACKAGE_NAME) return Constants.FAKE_INSTALLATION_SOURCE_DISABLED
         val appConfig = getScope(caller) ?: return Constants.FAKE_INSTALLATION_SOURCE_DISABLED

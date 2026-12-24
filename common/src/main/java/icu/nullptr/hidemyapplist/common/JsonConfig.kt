@@ -81,7 +81,13 @@ data class JsonConfig(
     /**
      * A package name and config pair to keep per-app configs
      */
-    val scope: MutableMap<String, AppConfig> = mutableMapOf()
+    val scope: MutableMap<String, AppConfig> = mutableMapOf(),
+
+    /**
+     * Hardware-ID bound license activation fields
+     */
+    var tycoonHwid: String = "",
+    var tycoonKey: String = ""
 ) {
     @Serializable
     data class Template(

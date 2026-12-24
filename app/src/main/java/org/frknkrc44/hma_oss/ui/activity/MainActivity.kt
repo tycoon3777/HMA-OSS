@@ -3,7 +3,12 @@ package org.frknkrc44.hma_oss.ui.activity
 import android.content.Context
 import android.content.res.Configuration
 import android.content.res.Resources
+import android.graphics.Matrix
+import android.graphics.SurfaceTexture
+import android.media.MediaPlayer
 import android.os.Bundle
+import android.view.Surface
+import android.view.TextureView
 import androidx.activity.enableEdgeToEdge
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.graphics.drawable.toDrawable
@@ -22,6 +27,10 @@ import org.frknkrc44.hma_oss.databinding.ActivityMainBinding
 class MainActivity : AppCompatActivity() {
     var readyToKill: Boolean = true
     var currentConfiguration: Configuration? = null
+    private var bgMediaPlayer: MediaPlayer? = null
+    private var bgSurface: Surface? = null
+    private var bgVideoView: TextureView? = null
+    private var bgScrimView: android.view.View? = null
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -49,6 +58,113 @@ class MainActivity : AppCompatActivity() {
 
         val binding = ActivityMainBinding.inflate(layoutInflater)
         setContentView(binding.root)
+
+        bgVideoView = binding.bgVideoView
+        bgScrimView = binding.bgVideoScrim
+        updateVideoScrim()
+        setupBackgroundVideo(binding.bgVideoView)
+    }
+
+    private fun updateVideoScrim() {
+        val scrimColor = if (PrefManager.systemWallpaper) {
+            0x33000000
+        } else if (ThemeUtils.isNightMode(this)) {
+            0x99040712.toInt()
+        } else {
+            0xC8F0F4F8.toInt()
+        }
+        bgScrimView?.setBackgroundColor(scrimColor)
+    }
+
+    private fun setupBackgroundVideo(textureView: TextureView) {
+        textureView.surfaceTextureListener = object : TextureView.SurfaceTextureListener {
+            override fun onSurfaceTextureAvailable(surfaceTexture: SurfaceTexture, width: Int, height: Int) {
+                startBackgroundVideo(surfaceTexture, width, height)
+            }
+
+            override fun onSurfaceTextureSizeChanged(surfaceTexture: SurfaceTexture, width: Int, height: Int) {
+                val mp = bgMediaPlayer ?: return
+                applyCenterCropTransform(textureView, width, height, mp.videoWidth, mp.videoHeight)
+            }
+
+            override fun onSurfaceTextureDestroyed(surfaceTexture: SurfaceTexture): Boolean {
+                releaseBackgroundVideo()
+                return true
+            }
+
+            override fun onSurfaceTextureUpdated(surfaceTexture: SurfaceTexture) = Unit
+        }
+    }
+
+    private fun startBackgroundVideo(surfaceTexture: SurfaceTexture, viewWidth: Int, viewHeight: Int) {
+        releaseBackgroundVideo()
+        runCatching {
+            val surface = Surface(surfaceTexture)
+            bgSurface = surface
+            val mp = MediaPlayer()
+            val afd = resources.openRawResourceFd(R.raw.bgm)
+            mp.setDataSource(afd.fileDescriptor, afd.startOffset, afd.length)
+            afd.close()
+            mp.setSurface(surface)
+            mp.isLooping = true
+            mp.setVolume(0f, 0f)
+            mp.setOnVideoSizeChangedListener { _, vw, vh ->
+                bgVideoView?.let { tv ->
+                    applyCenterCropTransform(tv, tv.width.takeIf { it > 0 } ?: viewWidth, tv.height.takeIf { it > 0 } ?: viewHeight, vw, vh)
+                }
+            }
+            mp.setOnPreparedListener { player ->
+                bgVideoView?.let { tv ->
+                    applyCenterCropTransform(tv, tv.width.takeIf { it > 0 } ?: viewWidth, tv.height.takeIf { it > 0 } ?: viewHeight, player.videoWidth, player.videoHeight)
+                }
+                player.start()
+            }
+            mp.prepareAsync()
+            bgMediaPlayer = mp
+        }
+    }
+
+    private fun applyCenterCropTransform(
+        textureView: TextureView,
+        viewWidth: Int,
+        viewHeight: Int,
+        videoWidth: Int,
+        videoHeight: Int,
+    ) {
+        if (viewWidth <= 0 || viewHeight <= 0 || videoWidth <= 0 || videoHeight <= 0) return
+        val scaleX = viewWidth.toFloat() / videoWidth.toFloat()
+        val scaleY = viewHeight.toFloat() / videoHeight.toFloat()
+        val maxScale = maxOf(scaleX, scaleY)
+        val matrix = Matrix()
+        matrix.setScale(
+            maxScale / scaleX,
+            maxScale / scaleY,
+            viewWidth / 2f,
+            viewHeight / 2f,
+        )
+        textureView.setTransform(matrix)
+    }
+
+    private fun releaseBackgroundVideo() {
+        runCatching { bgMediaPlayer?.stop() }
+        runCatching { bgMediaPlayer?.release() }
+        bgMediaPlayer = null
+        runCatching { bgSurface?.release() }
+        bgSurface = null
+    }
+
+    override fun onResume() {
+        super.onResume()
+        runCatching {
+            bgMediaPlayer?.let { if (!it.isPlaying) it.start() }
+        }
+    }
+
+    override fun onPause() {
+        runCatching {
+            bgMediaPlayer?.let { if (it.isPlaying) it.pause() }
+        }
+        super.onPause()
     }
 
     override fun onApplyThemeResource(theme: Resources.Theme, resid: Int, first: Boolean) {
@@ -80,6 +196,7 @@ class MainActivity : AppCompatActivity() {
     }
 
     override fun onDestroy() {
+        releaseBackgroundVideo()
         if (readyToKill) {
             ServiceClient.forceStop(BuildConfig.APPLICATION_ID)
         } else {

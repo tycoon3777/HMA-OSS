@@ -1,5 +1,8 @@
 package org.frknkrc44.hma_oss.ui.fragment
 
+import android.content.ClipData
+import android.content.ClipboardManager
+import android.content.Context
 import android.content.Intent
 import android.content.res.ColorStateList
 import android.graphics.Typeface
@@ -44,6 +47,7 @@ import icu.nullptr.hidemyapplist.ui.util.isTestBuild
 import icu.nullptr.hidemyapplist.ui.util.navigate
 import icu.nullptr.hidemyapplist.ui.util.setupToolbar
 import icu.nullptr.hidemyapplist.ui.util.showToast
+import icu.nullptr.hidemyapplist.util.TycoOnAppLicense
 import icu.nullptr.hidemyapplist.util.WikiUtils
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
@@ -69,7 +73,7 @@ class HomeFragment : Fragment(R.layout.fragment_home) {
                 menuRes = R.menu.menu_home,
                 onMenuOptionSelected = ::onMenuOptionSelected,
             )
-            subtitle = "Another Fix By TycoOn"
+            subtitle = "Dev:- TycoOn • Another Fix By TycoOn"
             // isTitleCentered = true
 
             setOnLongClickListener {
@@ -288,6 +292,30 @@ class HomeFragment : Fragment(R.layout.fragment_home) {
         lifecycleScope.launch {
             loadDialogs()
         }
+
+        setupLockCard()
+    }
+
+    private fun setupLockCard() {
+        val ctx = requireContext()
+        val hwid = TycoOnAppLicense.getDeviceHwid(ctx)
+        with(binding.tycoonLockCard) {
+            lockHwidText.text = hwid
+            lockCopyHwidBtn.setOnClickListener {
+                val cm = ctx.getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager
+                cm.setPrimaryClip(ClipData.newPlainText("TycoOn HWID", hwid))
+                showToast("Copied HWID: $hwid")
+            }
+            lockUnlockBtn.setOnClickListener {
+                val key = lockKeyInput.text?.toString().orEmpty()
+                if (TycoOnAppLicense.tryActivate(ctx, key)) {
+                    showToast("TycoOn OSS Unlocked!")
+                    loadEnabledIndicator(ServiceClient.serviceVersion, ServiceClient.managerWorkMode)
+                } else {
+                    showToast("Invalid license key for this Hardware ID")
+                }
+            }
+        }
     }
 
     fun waitForService() {
@@ -317,6 +345,8 @@ class HomeFragment : Fragment(R.layout.fragment_home) {
 
     fun loadEnabledIndicator(serviceVersion: Int, workMode: Int) {
         hmaApp.loadConfiguration()
+        TycoOnAppLicense.syncToService(requireContext())
+        val isLicenseUnlocked = TycoOnAppLicense.isUnlocked(requireContext())
 
         val isWorking = serviceVersion > 0 && workMode != MANAGER_WORK_MODE_UNKNOWN
         val isCrashed = workMode == MANAGER_WORK_MODE_CRASHED
@@ -408,14 +438,15 @@ class HomeFragment : Fragment(R.layout.fragment_home) {
                 moduleStatus, moduleStatus.textColors)
         }
 
-        val isHooks = !isNoHooks && isWorking
+        val isHooks = !isNoHooks && isWorking && isLicenseUnlocked
 
+        binding.tycoonLockCard.root.isVisible = !isLicenseUnlocked
         binding.manageApps.root.isVisible = isHooks
         binding.manageTemplates.root.isVisible = isHooks
         binding.managePresets.root.isVisible = isHooks
         binding.navBulkConfigWizard.root.isVisible = isHooks
-        binding.navLogs.root.isVisible = isWorking
-        binding.navSettings.root.isVisible = isWorking
+        binding.navLogs.root.isVisible = isWorking && isLicenseUnlocked
+        binding.navSettings.root.isVisible = isWorking && isLicenseUnlocked
         (binding.backupConfig.parent as ViewGroup).isVisible = isHooks
     }
 

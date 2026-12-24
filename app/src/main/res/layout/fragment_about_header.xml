@@ -92,7 +92,7 @@
             android:id="@+id/tycoon_tagline"
             android:layout_marginTop="6dp"
             android:gravity="center"
-            android:text="Another Fix By TycoOn"
+            android:text="Dev:- TycoOn • Another Fix By TycoOn"
             android:textStyle="bold"
             android:textColor="?colorPrimary"
             android:textAppearance="@style/TextAppearance.Material3.LabelLarge"

@@ -35,6 +35,9 @@ object PrefManager {
     private const val PREF_LOG_FILTER_LEVEL = "log_filter_level"
     private const val PREF_LOG_FILTER_REVERSE_ORDER = "log_filter_reverse_order"
 
+    private const val PREF_TYCOON_HWID = "tycoon_hwid"
+    private const val PREF_TYCOON_KEY = "tycoon_key"
+
     enum class SortMethod {
         BY_LABEL, BY_PACKAGE_NAME, BY_INSTALL_TIME, BY_UPDATE_TIME
     }
@@ -138,4 +141,12 @@ object PrefManager {
     var logFilter_reverseOrder: Boolean
         get() = pref.getBoolean(PREF_LOG_FILTER_REVERSE_ORDER, false)
         set(value) = pref.edit { putBoolean(PREF_LOG_FILTER_REVERSE_ORDER, value) }
+
+    var tycoonHwid: String
+        get() = pref.getString(PREF_TYCOON_HWID, "") ?: ""
+        set(value) = pref.edit { putString(PREF_TYCOON_HWID, value) }
+
+    var tycoonKey: String
+        get() = pref.getString(PREF_TYCOON_KEY, "") ?: ""
+        set(value) = pref.edit { putString(PREF_TYCOON_KEY, value) }
 }

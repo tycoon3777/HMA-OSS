@@ -63,8 +63,9 @@
                 android:id="@+id/brand_signature"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:alpha="0.88"
-                android:text="Another Fix By TycoOn"
+                android:alpha="0.92"
+                android:text="Dev:- TycoOn"
+                android:textStyle="bold"
                 android:textAppearance="@style/TextAppearance.Material3.LabelSmall"
                 android:textColor="?colorOnPrimary" />
 

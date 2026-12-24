@@ -39,6 +39,11 @@
                 android:id="@+id/status_card"
                 layout="@layout/view_status_card" />
 
+            <include
+                android:id="@+id/tycoon_lock_card"
+                layout="@layout/view_tycoon_lock"
+                android:visibility="gone" />
+
             <LinearLayout
                 android:divider="@drawable/divider"
                 android:showDividers="middle"

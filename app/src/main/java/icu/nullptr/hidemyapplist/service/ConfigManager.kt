@@ -56,6 +56,15 @@ object ConfigManager {
         ServiceClient.config = config.toString()
     }
 
+    fun getTycoonLicense(): Pair<String, String> = config.tycoonHwid to config.tycoonKey
+
+    fun setTycoonLicense(hwid: String, key: String) {
+        if (config.tycoonHwid == hwid && config.tycoonKey == key) return
+        config.tycoonHwid = hwid
+        config.tycoonKey = key
+        saveConfig()
+    }
+
     var detailLog: Boolean
         get() = config.detailLog
         set(value) {
